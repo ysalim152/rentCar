@@ -5,16 +5,28 @@ class AuthService
     public function register(array $data): array
     {
         $validator = new Validator();
-        $dataToValidate = $data;
 
         $rules = [
-            'name' => ['required', 'minLength' => 2, 'maxLength' => 100],
-            'email' => ['required', 'email', 'unique' => 'users.email'],
-            'password' => ['required', 'minLength' => 8],
-            'confirm_password' => ['required'],
+            'name' => [
+                'required' => true,
+                'minLength' => 2,
+                'maxLength' => 100,
+            ],
+            'email' => [
+                'required' => true,
+                'email' => true,
+                'unique' => 'users.email',
+            ],
+            'password' => [
+                'required' => true,
+                'minLength' => 8,
+            ],
+            'confirm_password' => [
+                'required' => true,
+            ],
         ];
 
-        if (!$validator->validate($dataToValidate, $rules)) {
+        if (!$validator->validate($data, $rules)) {
             return ['success' => false, 'errors' => $validator->getErrors()];
         }
 
@@ -46,8 +58,13 @@ class AuthService
         $validator = new Validator();
 
         $rules = [
-            'email' => ['required', 'email'],
-            'password' => ['required'],
+            'email' => [
+                'required' => true,
+                'email' => true,
+            ],
+            'password' => [
+                'required' => true,
+            ],
         ];
 
         if (!$validator->validate($data, $rules)) {

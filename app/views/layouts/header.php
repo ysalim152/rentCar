@@ -14,6 +14,7 @@
             <a href="/">Voitures</a>
             <?php if (isset($_SESSION['user_id'])): ?>
                 <a href="/profile">Mon profil</a>
+                <a href="/reservations">Mes réservations</a>
                 <a href="/logout">Déconnexion</a>
             <?php else: ?>
                 <a href="/login">Connexion</a>

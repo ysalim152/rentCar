@@ -13,30 +13,40 @@
         </form>
     </div>
 
-    <p class="results-count">Résultats : <?= $pagination['total_items'] ?> voiture(s)</p>
+    <p class="results-count">Résultats : <?= (isset($pagination) ? $pagination['total_items'] : 0) ?? 0 ?> voiture(s)</p>
 
-    <div class="grid">
-        <?php foreach ($cars as $car): ?>
-            <article class="car-card">
-                <h3><?= htmlspecialchars($car['make'] . ' ' . $car['model']) ?></h3>
-                <p class="year"><?= htmlspecialchars($car['year']) ?></p>
-                <p class="description"><?= htmlspecialchars($car['description']) ?></p>
-                <p class="price">€<?= number_format($car['price_per_day'], 2) ?> / jour</p>
-                <a class="button" href="/car?id=<?= $car['id'] ?>">Voir les détails</a>
-            </article>
-        <?php endforeach; ?>
-    </div>
+    <?php if (!empty($cars ?? [])): ?>
+        <div class="grid">
+            <?php foreach ($cars as $car): ?>
+                <article class="car-card">
+                    <h3><?= htmlspecialchars($car['make'] . ' ' . $car['model']) ?></h3>
+                    <p class="year"><?= htmlspecialchars($car['year']) ?></p>
+                    <p class="description"><?= htmlspecialchars($car['description'] ?? '') ?></p>
+                    <p class="price">€<?= number_format($car['price_per_day'] ?? 0, 2) ?> / jour</p>
+                    <a class="button" href="/car?id=<?= $car['id'] ?>">Voir les détails</a>
+                </article>
+            <?php endforeach; ?>
+        </div>
+    <?php else: ?>
+        <p class="no-results">Aucune voiture n'a été trouvée correspondant à vos critères.</p>
+    <?php endif; ?>
 
-    <?php if ($pagination['total_pages'] > 1): ?>
+    <?php if (isset($pagination) && $pagination['total_pages'] > 1): ?>
         <div class="pagination">
+            <?php 
+                $queryParams = '';
+                if (!empty($filters)) {
+                    $queryParams = '&' . http_build_query($filters);
+                }
+            ?>
             <?php if ($pagination['has_previous']): ?>
-                <a href="?page=<?= $pagination['current_page'] - 1 ?>" class="btn">← Précédent</a>
+                <a href="?page=<?= $pagination['current_page'] - 1 ?><?= $queryParams ?>" class="btn">← Précédent</a>
             <?php endif; ?>
 
             <span class="page-info">Page <?= $pagination['current_page'] ?> / <?= $pagination['total_pages'] ?></span>
 
             <?php if ($pagination['has_next']): ?>
-                <a href="?page=<?= $pagination['current_page'] + 1 ?>" class="btn">Suivant →</a>
+                <a href="?page=<?= $pagination['current_page'] + 1 ?><?= $queryParams ?>" class="btn">Suivant →</a>
             <?php endif; ?>
         </div>
     <?php endif; ?>

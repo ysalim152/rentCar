@@ -1,0 +1,17 @@
+vendor/
+.env.local
+.env.production
+storage/*.sqlite
+storage/*.sqlite3
+storage/*.db
+.DS_Store
+Thumbs.db
+*.log
+node_modules/
+build/
+dist/
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*~

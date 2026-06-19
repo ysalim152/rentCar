@@ -4,9 +4,12 @@ class Validator
 {
     private array $errors = [];
 
+    private array $dataBeingValidated = [];
+
     public function validate(array $data, array $rules): bool
     {
         $this->errors = [];
+        $this->dataBeingValidated = $data;
 
         foreach ($rules as $field => $fieldRules) {
             $value = $data[$field] ?? '';
@@ -80,8 +83,7 @@ class Validator
 
     private function validateMatch(string $field, mixed $value, string $fieldToMatch): void
     {
-        global $dataBeingValidated;
-        if (!empty($value) && $value !== ($dataBeingValidated[$fieldToMatch] ?? '')) {
+        if (!empty($value) && $value !== ($this->dataBeingValidated[$fieldToMatch] ?? '')) {
             $this->addError($field, "Le champ '$field' ne correspond pas à '$fieldToMatch'.");
         }
     }
@@ -93,8 +95,13 @@ class Validator
         }
 
         [$table, $column] = explode('.', $tableAndColumn);
+        if (!$table || !$column) {
+            return;
+        }
+
         $db = Database::getInstance()->getConnection();
-        $stmt = $db->prepare("SELECT COUNT(*) FROM $table WHERE $column = :value");
+        $query = 'SELECT COUNT(*) FROM ' . $table . ' WHERE ' . $column . ' = :value';
+        $stmt = $db->prepare($query);
         $stmt->execute(['value' => $value]);
 
         if ((int)$stmt->fetchColumn() > 0) {

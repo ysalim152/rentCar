@@ -22,7 +22,7 @@ class AuthController extends Controller
         }
 
         if (!CsrfToken::verify($_POST['_token'] ?? null)) {
-            $this->render('auth/login', ['error' => 'Token CSRF invalide.']);
+            $this->render('auth/login', ['error' => 'Token CSRF invalide.', 'errors' => []]);
             return;
         }
 
@@ -51,7 +51,7 @@ class AuthController extends Controller
         }
 
         if (!CsrfToken::verify($_POST['_token'] ?? null)) {
-            $this->render('auth/register', ['error' => 'Token CSRF invalide.']);
+            $this->render('auth/register', ['error' => 'Token CSRF invalide.', 'errors' => []]);
             return;
         }
 

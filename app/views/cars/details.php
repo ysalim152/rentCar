@@ -3,16 +3,16 @@
         <div class="detail-info">
             <h2><?= htmlspecialchars($car['make'] . ' ' . $car['model']) ?></h2>
             <p><strong>Année :</strong> <?= htmlspecialchars($car['year']) ?></p>
-            <p><strong>Prix :</strong> <span class="price-highlight">€<?= number_format($car['price_per_day'], 2) ?></span> par jour</p>
+            <p><strong>Prix :</strong> <span class="price-highlight">€<?= number_format($car['price_per_day'] ?? 0, 2) ?></span> par jour</p>
             <p><strong>Description :</strong></p>
-            <p><?= nl2br(htmlspecialchars($car['description'])) ?></p>
+            <p><?= nl2br(htmlspecialchars($car['description'] ?? '')) ?></p>
         </div>
 
         <div class="detail-booking">
             <?php if (isset($_SESSION['user_id'])): ?>
                 <form method="post" action="/reservations/create" class="booking-form">
                     <?= CsrfToken::renderInput() ?>
-                    <input type="hidden" name="car_id" value="<?= $car['id'] ?>">
+                    <input type="hidden" name="car_id" value="<?= (int)$car['id'] ?>">
 
                     <h3>Réserver cette voiture</h3>
 

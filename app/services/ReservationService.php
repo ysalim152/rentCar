@@ -7,9 +7,16 @@ class ReservationService
         $validator = new Validator();
 
         $rules = [
-            'car_id' => ['required', 'integer'],
-            'start_date' => ['required'],
-            'end_date' => ['required'],
+            'car_id' => [
+                'required' => true,
+                'integer' => true,
+            ],
+            'start_date' => [
+                'required' => true,
+            ],
+            'end_date' => [
+                'required' => true,
+            ],
         ];
 
         if (!$validator->validate($data, $rules)) {

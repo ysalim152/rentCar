@@ -8,13 +8,13 @@
 
         <label for="email">E-mail</label>
         <input type="email" id="email" name="email" required value="<?= htmlspecialchars($_POST['email'] ?? '') ?>">
-        <?php if (isset($errors['email'])): ?>
+        <?php if (isset($errors['email']) && !empty($errors['email'])): ?>
             <span class="error-text"><?= htmlspecialchars($errors['email'][0]) ?></span>
         <?php endif; ?>
 
         <label for="password">Mot de passe</label>
         <input type="password" id="password" name="password" required>
-        <?php if (isset($errors['password'])): ?>
+        <?php if (isset($errors['password']) && !empty($errors['password'])): ?>
             <span class="error-text"><?= htmlspecialchars($errors['password'][0]) ?></span>
         <?php endif; ?>
 

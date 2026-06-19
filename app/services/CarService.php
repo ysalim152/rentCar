@@ -9,10 +9,8 @@ class CarService
         $offset = ($page - 1) * self::ITEMS_PER_PAGE;
         $db = Database::getInstance()->getConnection();
 
-        $stmt = $db->prepare('SELECT * FROM cars LIMIT :limit OFFSET :offset');
-        $stmt->bindValue(':limit', self::ITEMS_PER_PAGE, PDO::PARAM_INT);
-        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
-        $stmt->execute();
+        $query = 'SELECT * FROM cars LIMIT ' . self::ITEMS_PER_PAGE . ' OFFSET ' . $offset;
+        $stmt = $db->query($query);
 
         return $stmt->fetchAll();
     }
@@ -55,21 +53,11 @@ class CarService
         }
 
         $offset = ($page - 1) * self::ITEMS_PER_PAGE;
-        $query .= ' LIMIT :limit OFFSET :offset';
-        $params['limit'] = self::ITEMS_PER_PAGE;
-        $params['offset'] = $offset;
+        $query .= ' LIMIT ' . self::ITEMS_PER_PAGE . ' OFFSET ' . $offset;
 
         $stmt = $db->prepare($query);
+        $stmt->execute($params);
 
-        foreach ($params as $key => $value) {
-            if ($key === 'limit' || $key === 'offset') {
-                $stmt->bindValue(":$key", $value, PDO::PARAM_INT);
-            } else {
-                $stmt->bindValue(":$key", $value);
-            }
-        }
-
-        $stmt->execute();
         return $stmt->fetchAll();
     }
 

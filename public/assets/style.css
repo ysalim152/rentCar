@@ -277,6 +277,14 @@ main {
     font-size: 0.95rem;
 }
 
+.no-results {
+    text-align: center;
+    color: #999;
+    padding: 2rem;
+    background: #f8f9fa;
+    border-radius: 10px;
+}
+
 /* Pagination */
 .pagination {
     display: flex;

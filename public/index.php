@@ -18,6 +18,7 @@ spl_autoload_register(function (string $class): void {
     $paths = [
         __DIR__ . '/../app/controllers/',
         __DIR__ . '/../app/models/',
+        __DIR__ . '/../app/services/',
         __DIR__ . '/../core/',
     ];
 
@@ -34,6 +35,11 @@ require_once __DIR__ . '/../core/Database.php';
 require_once __DIR__ . '/../core/Model.php';
 require_once __DIR__ . '/../core/Controller.php';
 require_once __DIR__ . '/../core/Router.php';
+require_once __DIR__ . '/../core/Validator.php';
+require_once __DIR__ . '/../core/CsrfToken.php';
+require_once __DIR__ . '/../core/ErrorHandler.php';
+
+ErrorHandler::register();
 
 session_start();
 
@@ -45,6 +51,9 @@ $router->get('/register', [new AuthController(), 'showRegister']);
 $router->post('/register', [new AuthController(), 'register']);
 $router->get('/logout', [new AuthController(), 'logout']);
 $router->get('/car', [new CarController(), 'details']);
+$router->post('/reservations/create', [new ReservationController(), 'create']);
+$router->get('/reservations', [new ReservationController(), 'index']);
+$router->post('/reservations/cancel', [new ReservationController(), 'cancel']);
 $router->get('/profile', [new UserController(), 'profile']);
 
 $router->dispatch();

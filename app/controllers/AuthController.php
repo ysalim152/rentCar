@@ -2,6 +2,13 @@
 
 class AuthController extends Controller
 {
+    private AuthService $authService;
+
+    public function __construct()
+    {
+        $this->authService = new AuthService();
+    }
+
     public function showLogin(): void
     {
         $this->render('auth/login');
@@ -9,18 +16,26 @@ class AuthController extends Controller
 
     public function login(): void
     {
-        $email = $_POST['email'] ?? '';
-        $password = $_POST['password'] ?? '';
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->redirect('/login');
+            return;
+        }
 
-        $user = User::findOne(['email' => $email]);
+        if (!CsrfToken::verify($_POST['_token'] ?? null)) {
+            $this->render('auth/login', ['error' => 'Token CSRF invalide.']);
+            return;
+        }
 
-        if ($user && password_verify($password, $user['password'])) {
-            $_SESSION['user_id'] = $user['id'];
+        $result = $this->authService->login($_POST);
+
+        if ($result['success']) {
             $this->redirect('/');
             return;
         }
 
-        $this->render('auth/login', ['error' => 'Adresse e-mail ou mot de passe incorrect']);
+        $errors = $result['errors'] ?? [];
+        $generalError = implode(' ', $errors['general'] ?? []);
+        $this->render('auth/login', ['error' => $generalError, 'errors' => $errors]);
     }
 
     public function showRegister(): void
@@ -30,35 +45,32 @@ class AuthController extends Controller
 
     public function register(): void
     {
-        $name = $_POST['name'] ?? '';
-        $email = $_POST['email'] ?? '';
-        $password = $_POST['password'] ?? '';
-        $confirm = $_POST['confirm_password'] ?? '';
-
-        if ($password !== $confirm) {
-            $this->render('auth/register', ['error' => 'Les mots de passe ne correspondent pas.']);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->redirect('/register');
             return;
         }
 
-        if (User::findOne(['email' => $email])) {
-            $this->render('auth/register', ['error' => 'Cette adresse e-mail est déjà utilisée.']);
+        if (!CsrfToken::verify($_POST['_token'] ?? null)) {
+            $this->render('auth/register', ['error' => 'Token CSRF invalide.']);
             return;
         }
 
-        $user = new User();
-        $user->create([
-            'name' => $name,
-            'email' => $email,
-            'password' => password_hash($password, PASSWORD_DEFAULT),
-            'created_at' => date('Y-m-d H:i:s'),
-        ]);
+        $result = $this->authService->register($_POST);
 
-        $this->redirect('/login');
+        if ($result['success']) {
+            $this->redirect('/login');
+            return;
+        }
+
+        $errors = $result['errors'] ?? [];
+        $generalError = implode(' ', $errors['general'] ?? []);
+        $this->render('auth/register', ['error' => $generalError, 'errors' => $errors]);
     }
 
     public function logout(): void
     {
-        session_destroy();
+        $this->authService->logout();
         $this->redirect('/login');
     }
 }
+
